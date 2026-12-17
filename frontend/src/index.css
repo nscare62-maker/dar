@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #fafcfb;
+    color: #17221d;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+}
+
+.leaflet-container {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  z-index: 0;
+}
+
+/* Subtle clean scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #fafcfb;
+}
+::-webkit-scrollbar-thumb {
+  background: #d3ddd7;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b5c4bc;
+}

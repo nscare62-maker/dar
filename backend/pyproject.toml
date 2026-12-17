@@ -1,0 +1,12 @@
+[project]
+name = "gridguard-ai-backend"
+version = "1.0.0"
+description = "GRIDGUARD AI - Intelligent Electricity Theft and Abnormal Usage Monitor Backend"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"

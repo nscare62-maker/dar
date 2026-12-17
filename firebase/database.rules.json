@@ -1,0 +1,10 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "telemetry_live": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.role === 'Admin' || auth.token.role === 'Operator')"
+    }
+  }
+}

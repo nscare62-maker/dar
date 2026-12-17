@@ -1,0 +1,49 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "energy_readings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "data_source", "order": "ASCENDING" },
+        { "fieldPath": "recorded_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "energy_readings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "meter_id", "order": "ASCENDING" },
+        { "fieldPath": "data_source", "order": "ASCENDING" },
+        { "fieldPath": "recorded_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "anomaly_results",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "data_source", "order": "ASCENDING" },
+        { "fieldPath": "risk_category", "order": "ASCENDING" },
+        { "fieldPath": "detected_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "alerts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "data_source", "order": "ASCENDING" },
+        { "fieldPath": "is_resolved", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "inspections",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "data_source", "order": "ASCENDING" },
+        { "fieldPath": "inspection_status", "order": "ASCENDING" },
+        { "fieldPath": "inspection_date", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

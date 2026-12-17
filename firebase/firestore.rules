@@ -1,0 +1,131 @@
+rules_version = '2';
+
+// GRIDGUARD AI — Cloud Firestore Role-Based Security Rules
+// Mirrors all 10 collections:
+// profiles, consumers, meters, iot_devices, energy_readings,
+// anomaly_results, alerts, inspections, simulation_settings, audit_logs
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function profileExists() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
+    }
+
+    function userRole() {
+      return request.auth.token.role != null
+        ? request.auth.token.role
+        : (profileExists()
+            ? get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.role
+            : 'Viewer');
+    }
+
+    function isActiveUser() {
+      return !profileExists()
+        || get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.is_active == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && isActiveUser() && userRole() == 'Admin';
+    }
+
+    function isAdminOrOperator() {
+      return isSignedIn() && isActiveUser() && userRole() in ['Admin', 'Operator'];
+    }
+
+    function isStaff() {
+      return isSignedIn() && isActiveUser() && userRole() in ['Admin', 'Operator', 'Inspector'];
+    }
+
+    function isAuthorizedReader() {
+      return isSignedIn() && isActiveUser() && userRole() in ['Admin', 'Operator', 'Inspector', 'Viewer'];
+    }
+
+    // 1. profiles (self-signup restricted to Viewer; role escalation Admin-only)
+    match /profiles/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isStaff());
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'Viewer';
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && request.auth.uid == userId
+            && request.resource.data.role == resource.data.role
+            && request.resource.data.is_active == resource.data.is_active);
+      allow delete: if false;
+    }
+
+    // 2. consumers
+    match /consumers/{consumerId} {
+      allow read: if isAuthorizedReader();
+      allow create, update: if isAdminOrOperator();
+      allow delete: if isAdmin();
+    }
+
+    // 3. meters
+    match /meters/{meterId} {
+      allow read: if isAuthorizedReader();
+      allow create, update: if isAdminOrOperator();
+      allow delete: if isAdmin();
+    }
+
+    // 4. iot_devices (device key hashes restricted to Admin/Operator; writes server-only or Admin/Operator)
+    match /iot_devices/{deviceId} {
+      allow read, create, update: if isAdminOrOperator();
+      allow delete: if isAdmin();
+    }
+
+    // 5. energy_readings
+    match /energy_readings/{readingId} {
+      allow read: if isAuthorizedReader();
+      allow create: if isAdminOrOperator();
+      allow update, delete: if false;
+    }
+
+    // 6. anomaly_results
+    match /anomaly_results/{anomalyId} {
+      allow read: if isAuthorizedReader();
+      allow create: if isAdminOrOperator();
+      allow update: if isStaff();
+      allow delete: if false;
+    }
+
+    // 7. alerts
+    match /alerts/{alertId} {
+      allow read: if isAuthorizedReader();
+      allow create: if isAdminOrOperator();
+      allow update: if isStaff();
+      allow delete: if false;
+    }
+
+    // 8. inspections (Inspectors read/update only assigned or unassigned cases)
+    match /inspections/{inspectionId} {
+      allow read: if isAdminOrOperator()
+        || (isAuthorizedReader() && userRole() == 'Viewer')
+        || (isStaff() && (resource.data.assigned_inspector_id == request.auth.uid
+            || resource.data.assigned_inspector_id == null));
+      allow create: if isAdminOrOperator();
+      allow update: if isAdminOrOperator()
+        || (isStaff() && resource.data.assigned_inspector_id == request.auth.uid);
+      allow delete: if false;
+    }
+
+    // 9. simulation_settings
+    match /simulation_settings/{docId} {
+      allow read: if isAuthorizedReader();
+      allow create, update: if isAdminOrOperator();
+      allow delete: if false;
+    }
+
+    // 10. audit_logs (Admin read only; authenticated users may append only their own actor_id)
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn() && request.resource.data.actor_id == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}
